@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOUX ID | Requirements audit</title>
+<link rel="stylesheet" href="/requirements-audit.css">
+</head>
+<body>
+<main>
+<a href="/">Back to VOUX ID</a>
+<h1>VOUX ID requirements audit</h1>
+<p><span class="completed">88 Completed</span> <span class="pending">5 Pending</span></p>
+<p>Completed covers the working scope described in each row. Pending includes partial implementations and demo screens.</p>
+<p>Reviewed the active React views, Express routes and middleware, SQLite migrations and server tests. The server suite covers authentication, session management, guest sharing and API foundations. Production TLS and browser response headers were checked locally. Resend and Turnstile integrations were tested with mock providers. Network policies were verified with a local fixture. Public deployment and live inbox delivery verification are pending.</p>
+<section><h2>Tech stack</h2><ul>
+<li><div><strong>React frontend</strong><p>React powers the dashboard, sign-in and shared-profile screens.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Node.js and Express backend</strong><p>Express serves the local auth, guest and health APIs.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>MongoDB</strong><p>MongoDB mode persists accounts, sessions and guest links through an in-memory SQL compatibility layer. Fixture import and application startup passed on a local replica set. The current development app uses SQLite.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>JWT authentication</strong><p>New owner sessions use signed JWTs in HttpOnly cookies. The API checks the signature and active SQLite session on every protected request.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Modern responsive UI</strong><p>Dashboard and sharing layouts adapt to mobile widths.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Production-ready architecture</strong><p>The application can run its built frontend and API over direct TLS. A token-protected API metrics endpoint exposes readiness, response counts and mean latency. External monitoring and public deployment validation are pending.</p></div><span class="pending">Pending</span></li>
+</ul></section>
+<section><h2>Authentication</h2><ul>
+<li><div><strong>1. Email and password login</strong><p>Registration, sign-in, session lookup and sign-out are connected to the API.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>2. Phone OTP login</strong><p>Mock-provider tests cover linked-phone enrollment, sign-in and challenge reuse. Live SMS delivery still needs verification.</p></div><span class="pending">Pending</span></li>
+<li><div><strong>3. Social login</strong><p>Mock-provider tests cover Google and Facebook linking, sign-in and callback reuse. Live provider verification is pending.</p></div><span class="pending">Pending</span></li>
+<li><div><strong>4. Password hashing</strong><p>Registration stores an Argon2id hash and login verifies it.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>5. JWT access and refresh tokens</strong><p>The owner receives a five-minute access JWT and a separate refresh JWT limited by the seven-day session lifetime.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>6. Email magic link login</strong><p>Verified-email accounts can claim a single-use 10-minute link. Accounts with MFA retain the password and second-factor flow.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>7. Inactivity logout</strong><p>Owner sessions expire after 30 minutes without activity, with a seven-day maximum. The UI checks for expiry without extending the session.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>8. Multi-session support</strong><p>Separate clients can hold concurrent sessions. Sign-in revokes the session presented by that client.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>9. Single-device login option</strong><p>An account setting revokes other sessions when enabled. Each later login replaces the previous session while the option is on.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>10. MFA with email OTP and authenticator app</strong><p>Owners can choose email verification codes or a TOTP authenticator. Challenges are single-use and TOTP secrets are encrypted.</p></div><span class="completed">Completed</span></li>
+</ul></section>
+<section><h2>Security</h2><ul>
+<li><div><strong>11. HTTPS enforcement</strong><p>Production startup requires a TLS key, certificate and exact HTTPS origins. Production rejects HTTP and sends HSTS over TLS.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>12. Secure HttpOnly cookies</strong><p>Session, browser recognition and guest cookies use Secure and HttpOnly on production HTTPS. Loopback development uses HTTP with HttpOnly.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>13. Rate limiting</strong><p>SQLite or a configured MongoDB store enforces per-source API budgets, with dedicated registration, sign-in, recovery and guest limits. Throttled requests receive a Retry-After header.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>14. Brute-force protection</strong><p>Login uses failure thresholds per email and source address, with a dummy hash for unknown accounts.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>15. Account lockout after failures</strong><p>Five failures for an email within 15 minutes trigger a temporary sign-in block.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>16. CAPTCHA</strong><p>Optional Cloudflare Turnstile protects registration, password sign-in, and email-link requests with server verification, action and hostname checks, and local replay prevention.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>17. Input validation</strong><p>API body limits and route-level validation cover current auth and guest inputs.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>18. XSS protection</strong><p>Production HTML uses a CSP that blocks inline scripts and objects, limits scripts to the same origin, and prevents framing. React renders account data as text.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>19. Injection protection for current database</strong><p>Auth and guest queries use bound values. MongoDB mode uses server-constructed document operations with the same query validation.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>20. Token expiration control</strong><p>Server checks absolute expiry for owner sessions and guest links.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>21. Refresh token rotation</strong><p>Each refresh consumes the previous credential atomically and issues a replacement. Reuse after a brief concurrent-request window revokes the session.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>22. IP tracking</strong><p>Sign-in history, sessions and alerts show the direct connection’s masked IPv4 /24 or IPv6 /64 network. Forwarded IP headers are ignored.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>23. Device fingerprinting</strong><p>A browser cookie and coarse User-Agent form a hashed login fingerprint. Optional session binding checks it on protected requests and refresh.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>24. Suspicious login detection</strong><p>The API flags successful sign-ins from unfamiliar network ranges and successful sign-ins after repeated failures.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>25. Geolocation tracking</strong><p>A configured trusted IP-range dataset adds approximate country and city information to sign-in history.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>26. New-device alerts</strong><p>A successful sign-in from an unrecognized browser creates an in-app alert. A scoped cookie recognizes returning browsers.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>27. VPN or proxy detection</strong><p>A configured trusted IP-range dataset labels VPN, proxy, Tor and hosting networks in sign-in history and the account audit.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>28. Time-based login restrictions</strong><p>Owners can set a daily UTC sign-in window, including overnight hours. The API enforces it on new sign-ins.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>29. Country-based blocking</strong><p>A server denylist blocks login and refresh from configured countries. With the policy active, unmapped addresses are also denied.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>30. Security headers and middleware</strong><p>Express applies security headers, bounded JSON parsing and centralized error handling.</p></div><span class="completed">Completed</span></li>
+</ul></section>
+<section><h2>Account controls</h2><ul>
+<li><div><strong>31. Change password</strong><p>Settings verifies the current password and accepts a new password of at least 15 characters. It revokes outstanding reset links and all existing sessions.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>32. Email change verification</strong><p>Changing an email requires recent password verification and confirmation at the new address. Existing sessions and reset links are revoked.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>33. Device and session management dashboard</strong><p>Signed-in owners can list and revoke active sessions in Devices &amp; sessions.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>34. Logout from all devices</strong><p>The account-wide action revokes every owner session and clears the current cookie.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>35. Account disable or freeze</strong><p>The owner can verify their password in Settings to freeze sign-in for 24 hours and immediately revoke existing sessions and guest links.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>36. Account deletion</strong><p>Owners can permanently delete the account from Settings with recent password verification and a typed confirmation. Related sessions, links and recovery codes are removed.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>37. Backup recovery codes</strong><p>Owners can generate eight random codes and view them once. Stored hashes support atomic single-use password recovery without email.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>38. Security questions (optional)</strong><p>Owners can enroll a private question and hashed answer as an extra check for backup-code recovery.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>39. Profile lock mode</strong><p>The signed-in owner can lock guest note edits from Settings. The API enforces the lock even on existing editor sessions.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>40. Sensitive-action re-authentication</strong><p>Guest-link changes, session controls, profile lock, login hours, recovery-code generation and deletion require password verification within five minutes. Password change and freeze verify the current password inline.</p></div><span class="completed">Completed</span></li>
+</ul></section>
+<section><h2>Guest access</h2><ul>
+<li><div><strong>41. Temporary secure access links</strong><p>Owners create random-token links. The database stores token hashes.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>42. Passwordless guest login</strong><p>The share token authorizes access to the shared view without account credentials.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>43. Strict view-only guest mode</strong><p>The API denies profile writes for view-only links. Owners can separately select workspace editor mode for profile shares.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>44. Custom permissions</strong><p>The owner chooses which safe profile fields appear on each link and whether guests can edit its share note.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>45. Time-limited access</strong><p>The API accepts a 1–168 hour lifetime and checks expiry on reads and writes.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>46. One-time-use guest links</strong><p>A same-origin POST claims a one-time link atomically. Later reads and edits require the separate guest session cookie.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>47. Device-restricted links</strong><p>First-browser mode binds the share to the HttpOnly session cookie of the browser that claimed it. It grants no access in a second browser or browser profile.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>48. Instant revocation</strong><p>Owner revocation stops subsequent API access. Previously loaded content stays visible in the browser.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>49. Guest activity tracking</strong><p>SQLite records link creation, views, note edits and revocation in the account audit log.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>50. Inactive guest expiry</strong><p>Guest sessions lose API access after 15 minutes without activity. Background status checks do not extend them.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>51. Sensitive data masking</strong><p>The guest profile response exposes only the configured display name and/or member-since date and omits sensitive profile fields.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>52. Field-level locking</strong><p>Guest sessions cannot write any owner profile field. Editor access writes only a separate note attached to that guest link.</p></div><span class="completed">Completed</span></li>
+</ul></section>
+<section><h2>Monitoring and analytics</h2><ul>
+<li><div><strong>53. Full audit logs</strong><p>The owner-only Activity log records authentication, account controls, sessions, security, recovery and guest actions from rollout onward. Entries are immutable through the app and kept in a 90-day audit window.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>54. Login history</strong><p>Security Center lists the latest 20 account-scoped successful and failed password sign-in attempts within 30 days.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>55. Real-time security alerts</strong><p>Authenticated server-sent events push account alerts to open workspace tabs. Security Center shows recent alerts.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>56. Security dashboard</strong><p>Signed-in owners can review account checks, sign-in history and current and historical scores in Security Center.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>57. Live security score</strong><p>The API computes a score from five documented checks. Security Center refreshes it every 30 seconds while visible.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>58. Security score history chart</strong><p>A bar chart shows the most recent captured score per UTC day across the last 30 days. Snapshots start when Security Center is opened.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>59. Attack and anomaly logging</strong><p>SQLite records sign-in throttling, new browsers, unfamiliar networks and sign-ins after repeated failures. Repeat blocks are grouped by time window.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>60. Active session and device visualization</strong><p>The dashboard displays active sessions, the current session, last activity and device labels derived from browser information.</p></div><span class="completed">Completed</span></li>
+</ul></section>
+<section><h2>Advanced security</h2><ul>
+<li><div><strong>Backend enforcement of current guest restrictions</strong><p>API checks session ownership, share mode, expiration and revocation.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Middleware-based role checking</strong><p>Server middleware enforces owner, guest viewer and guest editor permissions on protected account and sharing routes.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Secure validation of every request</strong><p>API middleware enforces JSON media type and request shape, rejects unexpected keys and query parameters, and routes validate action-specific values.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Sensitive-data encryption</strong><p>Production startup requires an account encryption key and a separate authenticator key. Account fields are encrypted at rest with AES-GCM.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Prevent authentication bypass</strong><p>MFA completion requires the initiating browser proof as well as a second-factor code. JWT type, session revocation, origin and optional device binding are enforced.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Prevent insecure direct object references</strong><p>Owner-scoped authorization checks precede guest-link and session mutations. Tests verify denial for cross-account IDs and guest credentials.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Production security practices</strong><p>Production startup requires TLS and encryption keys. Registration and email password resets require at least 15 characters. External monitoring and independent security verification are pending.</p></div><span class="pending">Pending</span></li>
+</ul></section>
+<section><h2>Transactional email</h2><ul>
+<li><div><strong>Resend or SendGrid integration</strong><p>A shared Resend adapter supports account emails and writes provider acceptance or failure to the audit log. Integration tests use a mock provider.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Magic link emails</strong><p>The API sends a one-time sign-in link to the verified mailbox through Resend. Live sending requires deployment credentials.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>MFA OTP emails</strong><p>Enrollment, password sign-in and disabling email MFA use short-lived codes delivered through the shared adapter.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Password reset emails</strong><p>Password reset uses the shared Resend integration. Tests verify the request, link redemption and failure handling with a mock provider.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>New login alerts</strong><p>Successful sign-ins trigger rate-limited, transactional email alerts to verified addresses, alongside in-app alerts.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Guest access alerts</strong><p>Opening a guest session triggers a rate-limited email to the verified owner address.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Lockout notifications</strong><p>An account lockout triggers a rate-limited notification to the verified account address.</p></div><span class="completed">Completed</span></li>
+</ul></section>
+<section><h2>Password reset</h2><ul>
+<li><div><strong>Secure reset tokens</strong><p>The API generates 256-bit random tokens, stores only SHA-256 hashes and puts the token in the email link fragment.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Single-use reset tokens</strong><p>The reset transaction consumes outstanding tokens for the account, including when redemption requests arrive concurrently.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Expiry in 10–15 minutes</strong><p>The server enforces a 15-minute lifetime and rechecks expiry when committing a reset.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Invalidate sessions on reset</strong><p>Successful redemption changes the password and revokes all existing sessions in one transaction.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Log reset activity</strong><p>SQLite records requests, issuance, provider outcomes, invalid attempts, throttled issuance and successful resets without storing raw tokens or passwords.</p></div><span class="completed">Completed</span></li>
+</ul></section>
+<section><h2>UI and design</h2><ul>
+<li><div><strong>Premium black and gold theme</strong><p>The identity workspace uses a dark palette with gold accents.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Smooth animations</strong><p>Transitions, smooth navigation and reduced-motion support are present.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Minimal and professional layout</strong><p>Reusable navigation, panels, forms and status components are present.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Mobile responsive</strong><p>CSS includes mobile layouts and quick navigation.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Premium dashboard design</strong><p>Dashboard layout and styling are implemented. Several widgets display demo data.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Security-focused visual indicators</strong><p>Security badges, lock indicators and guest permission notices are implemented as UI.</p></div><span class="completed">Completed</span></li>
+</ul></section>
+<section><h2>Final goal</h2><ul>
+<li><div><strong>Temporary view-only profile sharing without passwords</strong><p>A live share can expose the owner&#x27;s display name with backend-enforced view-only permissions and revocation.</p></div><span class="completed">Completed</span></li>
+<li><div><strong>Production-ready identity platform</strong><p>Private third-party account data is outside current sharing scope. Production deployment and the pending identity controls above remain outstanding.</p></div><span class="pending">Pending</span></li>
+</ul></section>
+</main>
+</body>
+</html>

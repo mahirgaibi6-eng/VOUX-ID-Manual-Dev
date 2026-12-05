@@ -1,0 +1,1 @@
+ALTER TABLE guest_links ADD COLUMN app_slug TEXT CHECK (app_slug IS NULL OR app_slug IN ('voux-atelier', 'voux-studio', 'northstar-finance', 'aster-journal', 'form-field', 'oriel-health', 'youtube', 'facebook', 'whatsapp'));

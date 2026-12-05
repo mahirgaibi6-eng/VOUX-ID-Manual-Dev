@@ -1,0 +1,41 @@
+{
+  "name": "voux-id",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "vite",
+    "sync:fdroid": "node scripts/sync-fdroid.mjs",
+    "build": "vite build",
+    "start": "node server/src/index.ts",
+    "db:migrate": "node server/src/database/migrate-cli.ts",
+    "typecheck:server": "tsc --project tsconfig.server.json --noEmit",
+    "typecheck": "tsc --noEmit && tsc --project tsconfig.server.json --noEmit",
+    "test:server": "node --test server/tests/*.test.ts",
+    "db:mongo-stage": "node server/src/database/mongo-stage.ts",
+    "db:mongo-cutover": "node server/src/database/mongo-cutover.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.2.2",
+    "express": "5.3.0",
+    "mongodb": "^7.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true
+  }
+}
